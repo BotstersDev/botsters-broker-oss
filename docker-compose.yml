@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  broker:
+    build: .
+    # Or use the published image:
+    # image: botsters/broker:latest
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./data:/app/data
+    environment:
+      # Single-tenant mode (default)
+      - BROKER_MODE=single
+      
+      # Optional admin password for web UI
+      - ADMIN_PASSWORD=changeme
+      
+      # Optional: Set a persistent master key
+      # - MASTER_KEY=your-64-char-hex-key-here
+      
+      # Optional: Custom database path
+      # - DB_PATH=/app/data/broker.db
+      
+      # Optional: Custom port
+      # - HTTP_PORT=8787
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8787/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Optional: Add a reverse proxy for HTTPS
+  # nginx:
+  #   image: nginx:alpine
+  #   ports:
+  #     - "443:443"
+  #     - "80:80"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf
+  #     - ./ssl:/etc/ssl/certs
+  #   depends_on:
+  #     - broker
+  #   restart: unless-stopped
